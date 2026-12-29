@@ -81,6 +81,11 @@ describe('AnthropicProvider', () => {
     ['a truncated answer', reply('max_tokens', [{ type: 'text', text: '{"risk' }]), 'INVALID_OUTPUT', true],
     ['a schema failure', reply('schema_enforcement_failed', []), 'INVALID_OUTPUT', true],
     ['an answer that is not JSON', reply('end_turn', [{ type: 'text', text: 'Looks fine' }]), 'INVALID_OUTPUT', true],
+    ['a stop it has never seen', reply(null, []), 'INVALID_OUTPUT', true],
+    ['a rate limit', Anthropic.APIError.generate(429, {}, 'slow down', new Headers()), 'PROVIDER_ERROR', true],
+    ['no connection', new Anthropic.APIConnectionError({ message: 'offline' }), 'PROVIDER_ERROR', true],
+    ['a cancelled request', new Anthropic.APIUserAbortError(), 'TIMEOUT', true],
+    ['a request the API calls invalid, which is final', Anthropic.APIError.generate(400, {}, 'no', new Headers()), 'PROVIDER_ERROR', false],
     ['a server error', Anthropic.APIError.generate(529, {}, 'overloaded', new Headers()), 'PROVIDER_ERROR', true],
     ['a bad key, which is final', Anthropic.APIError.generate(401, {}, 'no', new Headers()), 'PROVIDER_ERROR', false],
   ])('classifies %s', async (_name, response, kind, retryable) => {

@@ -1,5 +1,5 @@
 import type { ApiErrorBody, CaseDetail, CaseSummary, MetaResponse, RunDetail } from '@boit/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { seedCase, testApp } from './helpers.ts';
 
 const newCase = () => ({ ...seedCase('SYN-1001'), reference: 'NEW-2001' });
@@ -39,6 +39,61 @@ describe('cases', () => {
     await http.get('/api/cases/nope').expect(404);
     await http.get('/api/runs/nope').expect(404);
     await http.get('/api/nope').expect(404);
+  });
+});
+
+describe('requests that should not work', () => {
+  it('refuses a body over 200 KB, and one with no JSON at all', async () => {
+    const { http } = testApp();
+    const { body } = await http.post('/api/cases').send({ case: { ...newCase(), applicantNotes: 'x'.repeat(210_000) } }).expect(413);
+    expect((body as ApiErrorBody).error.code).toBe('TOO_LARGE');
+    await http.post('/api/cases').expect(400);
+  });
+
+  it('refuses an unknown mode, fault or decision, and a reviewer without a name', async () => {
+    const app = testApp();
+    const runs = `/api/cases/${app.caseId('SYN-1002')}/runs`;
+    await app.http.post(runs).send({ autonomyMode: 'FULL_AUTO' }).expect(400);
+    await app.http.post(runs).send({ autonomyMode: 'HUMAN_ON_EXCEPTION', fault: { agentId: 'x', kind: 'y' } }).expect(400);
+    await app.http.post('/api/cases/nope/runs').send({ autonomyMode: 'HUMAN_ON_EXCEPTION' }).expect(404);
+
+    const run = await app.review('SYN-1002');
+    const decision = `/api/runs/${run.id}/decision`;
+    await app.http.post(decision).send({ decision: 'MAYBE', reviewer: 'Test Reviewer' }).expect(400);
+    await app.http.post(decision).send({ decision: 'REFER', reviewer: ' ' }).expect(400);
+    await app.http.post('/api/runs/nope/decision').send({ decision: 'REFER', reviewer: 'Test Reviewer' }).expect(404);
+    expect((await app.detail(run.id)).status).toBe('AWAITING_HUMAN');
+  });
+
+  it('ignores a source that claims to be a sample', async () => {
+    await testApp().http.post('/api/cases').send({ source: 'SEED', case: newCase() }).expect(400);
+  });
+
+  it('stores hostile text as text', async () => {
+    const { http } = testApp();
+    const hostile = newCase();
+    hostile.customer.fullName = `Robert'); DROP TABLE cases;--`;
+    const created = await http.post('/api/cases').send({ case: hostile }).expect(201);
+    expect((created.body as CaseSummary).applicantName).toBe(hostile.customer.fullName);
+    expect((await http.get('/api/cases').expect(200)).body).toHaveLength(9);
+  });
+
+  it('hides the details of an unexpected error', async () => {
+    const { http, container } = testApp();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(container.cases, 'list').mockImplementation(() => {
+      throw new Error('table cases is locked at C:/secret');
+    });
+    const { body } = await http.get('/api/cases').expect(500);
+    expect(body).toEqual({ error: { code: 'INTERNAL', message: 'Something went wrong on the server' } });
+    expect(log).toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it('sends protective headers, and does not say what it runs on', async () => {
+    const { headers } = await testApp().http.get('/api/health').expect(200);
+    expect(headers).toMatchObject({ 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' });
+    expect(headers).not.toHaveProperty('x-powered-by');
   });
 });
 
@@ -93,6 +148,23 @@ describe('runs and decisions', () => {
       .post(`/api/cases/${app.caseId('SYN-1001')}/runs`)
       .send({ autonomyMode: 'HUMAN_ON_EXCEPTION', fault: { agentId: 'recommendation', kind: 'TRANSIENT_ERROR' } })
       .expect(403);
+  });
+
+  it('accepts only one of two decisions sent at the same moment', async () => {
+    const app = testApp();
+    const run = await app.review('SYN-1002');
+    const send = (reviewer: string) => app.http.post(`/api/runs/${run.id}/decision`).send({ decision: 'REFER', reviewer });
+    const answers = await Promise.all([send('First Person'), send('Second Person')]);
+    expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await app.detail(run.id)).events.filter((e) => e.type === 'ACTION_EXECUTED')).toHaveLength(1);
+  });
+
+  it('checks the audit trail on request', async () => {
+    const app = testApp();
+    const run = await app.review('SYN-1001');
+    const { body } = await app.http.get(`/api/runs/${run.id}/audit/verify`).expect(200);
+    expect(body).toEqual({ valid: true, events: run.events.length, firstBrokenSeq: null });
+    await app.http.get('/api/runs/nope/audit/verify').expect(404);
   });
 
   it('describes every agent, with its goal and tools', async () => {
