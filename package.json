@@ -17,11 +17,15 @@
     "build": "npm run typecheck && npm run build -w client",
     "start": "npm run start -w server",
     "test": "vitest run",
+    "test:server": "vitest run --project server",
+    "test:client": "vitest run --project client",
+    "test:coverage": "vitest run --coverage",
     "typecheck": "npm run typecheck --workspaces",
     "db:reset": "npm run db:reset -w server"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
