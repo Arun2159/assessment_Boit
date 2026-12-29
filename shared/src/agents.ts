@@ -26,7 +26,7 @@ export const Finding = z.object({
   title: z.string().min(1).max(160),
   detail: z.string().min(1).max(800),
   severity: Severity,
-  evidence: z.array(z.string().min(1).max(300)).min(1).describe('The facts this finding rests on'),
+  evidence: z.array(z.string().min(1).max(800)).min(1).describe('The facts this finding rests on'),
 });
 export type Finding = z.infer<typeof Finding>;
 
