@@ -92,7 +92,7 @@ export function CaseFile({ payload }: { payload: OnboardingCase }) {
                 <td>{sentence(document.type)}</td>
                 <td>{document.fileName}</td>
                 <td>{document.issueDate ?? 'Not given'}</td>
-                <td>{document.expiryDate ?? 'Does not expire'}</td>
+                <td>{document.expiryDate ?? 'None given'}</td>
                 <td>{yesNo(document.legible)}</td>
                 <td>{Object.values(document.extracted).join('; ') || 'Nothing could be read'}</td>
               </tr>

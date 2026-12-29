@@ -14,6 +14,9 @@ import { Notice } from './ui.tsx';
 /** The form works on a loose copy of the case. The shared schema decides whether it is valid. */
 type Draft = { [key: string]: unknown };
 type Problems = Record<string, string>;
+const isDraft = (value: unknown): value is Draft => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const EXTRACTED_TYPE: Record<string, FieldOptions> = { dateOfBirth: { type: 'date' }, annualIncome: { type: 'number' } };
 
 const EXTRACTED: Record<DocumentType, [key: string, label: string][]> = (() => {
   const name: [string, string] = ['fullName', 'Name on document'];
@@ -23,7 +26,7 @@ const EXTRACTED: Record<DocumentType, [key: string, label: string][]> = (() => {
     NATIONAL_ID: photoId,
     DRIVING_LICENCE: photoId,
     PROOF_OF_ADDRESS: [name, ['address', 'Address on document']],
-    PROOF_OF_INCOME: [name, ['employerName', 'Employer on document']],
+    PROOF_OF_INCOME: [name, ['employerName', 'Employer on document'], ['annualIncome', 'Annual income on document']],
     COMPANY_REGISTRATION: [['employerName', 'Company on document']],
     NAME_CHANGE_EVIDENCE: [
       ['fullName', 'New name'],
@@ -67,7 +70,8 @@ function write(draft: Draft, path: string, value: unknown): Draft {
   const keys = path.split('.');
   const last = keys.pop() as string;
   const parent = keys.reduce<Draft>((at, key) => {
-    at[key] ??= {};
+    // An uploaded file can hold anything here. Only an object or a list can be written into.
+    if (at[key] === null || typeof at[key] !== 'object') at[key] = {};
     return at[key] as Draft;
   }, next);
   parent[last] = value;
@@ -158,12 +162,12 @@ export function NewCase({ from, cases, onCreated }: { from: string | null; cases
       setError(`${file.name} is not valid JSON.`);
       return;
     }
-    if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    if (!isDraft(value)) {
       setError(`${file.name} does not contain a single case.`);
       return;
     }
     // Shown in the form too, so any problem can be fixed here.
-    setDraft({ ...blank(), documents: [], ...(value as Draft) });
+    setDraft({ ...blank(), ...value, documents: Array.isArray(value.documents) ? value.documents.filter(isDraft) : [] });
     await save(value, 'UPLOAD');
   };
 
@@ -178,7 +182,8 @@ export function NewCase({ from, cases, onCreated }: { from: string | null; cases
       {...options}
     />
   );
-  const documents = Array.isArray(draft.documents) ? (draft.documents as Draft[]) : [];
+  const documents = draft.documents as Draft[];
+  const previousNames = read(draft, 'customer.previousNames');
 
   return (
     <div className="page">
@@ -220,7 +225,7 @@ export function NewCase({ from, cases, onCreated }: { from: string | null; cases
           <Field
             path="customer.previousNames"
             label="Previous names, separated by commas"
-            value={((read(draft, 'customer.previousNames') as string[] | undefined) ?? []).join(',')}
+            value={Array.isArray(previousNames) ? previousNames.join(',') : previousNames}
             problem={problems['customer.previousNames']}
             onChange={(value) =>
               setDraft((d) => write(d, 'customer.previousNames', value === '' ? [] : String(value).split(',')))
@@ -282,7 +287,7 @@ export function NewCase({ from, cases, onCreated }: { from: string | null; cases
               {field(`${at}.issueDate`, 'Issued on', { type: 'date' })}
               {field(`${at}.expiryDate`, 'Expires on (if it does)', { type: 'date' })}
               {(EXTRACTED[document.type as DocumentType] ?? []).map(([key, label]) =>
-                field(`${at}.extracted.${key}`, label, key === 'dateOfBirth' ? { type: 'date' } : {}),
+                field(`${at}.extracted.${key}`, label, EXTRACTED_TYPE[key]),
               )}
               {field(`${at}.legible`, 'Can be read', { type: 'checkbox' })}
             </Section>
