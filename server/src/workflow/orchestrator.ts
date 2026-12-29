@@ -250,11 +250,11 @@ export class Orchestrator {
     const { type, reason, ...data } = directive;
     const subject =
       directive.type === 'DISPATCH'
-        ? ` ${directive.agents.join(', ')}`
+        ? ` ${directive.agents.map((id) => AGENTS[id].name).join(' and ')}`
         : directive.type === 'SKIP'
-          ? ` ${directive.agentId}`
+          ? ` ${AGENTS[directive.agentId].name}`
           : directive.type === 'CLARIFY'
-            ? ` identity-consistency: ${directive.question}`
+            ? ` ${AGENTS['identity-consistency'].name}: ${directive.question}`
             : '';
     this.log(runId, 'SUPERVISOR', `SUPERVISOR_${type}`, `${VERBS[type]}${subject}. ${reason}`, data);
   }

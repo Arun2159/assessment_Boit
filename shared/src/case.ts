@@ -125,6 +125,10 @@ export type CaseSource = z.infer<typeof CaseSource>;
 /** Where the case itself stands, as opposed to where one review run stands. */
 export type CaseStatus = 'OPEN' | 'APPROVED' | 'REJECTED' | 'REFERRED';
 
+/** All amounts are in pounds. */
+export const formatMoney = (value: number): string =>
+  new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(value);
+
 export function formatAddress(address: OnboardingCase['address']): string {
   return [address.line1, address.line2, address.city, address.postcode, address.country].filter(Boolean).join(', ');
 }

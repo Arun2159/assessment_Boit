@@ -5,6 +5,7 @@ import {
   type PolicyCheck,
   type PolicyGateResult,
   type WorkflowState,
+  formatMoney,
   severityRank,
 } from '@boit/shared';
 import type { Config } from '../config.ts';
@@ -80,8 +81,8 @@ export function evaluatePolicy(
       'confidence',
       'Confidence is high enough',
       confidence >= autonomy.minConfidence,
-      `${confidence.toFixed(2)} meets the minimum of ${autonomy.minConfidence.toFixed(2)}`,
-      `${confidence.toFixed(2)} is below the minimum of ${autonomy.minConfidence.toFixed(2)}`,
+      `Confidence of ${confidence.toFixed(2)} meets the minimum of ${autonomy.minConfidence.toFixed(2)}`,
+      `Confidence of ${confidence.toFixed(2)} is below the minimum of ${autonomy.minConfidence.toFixed(2)}`,
     ),
     check(
       'no-serious-findings',
@@ -101,8 +102,8 @@ export function evaluatePolicy(
       'turnover-limit',
       'Turnover is within the limit (read from the case)',
       expectedMonthlyTurnover <= autonomy.maxMonthlyTurnover,
-      `${expectedMonthlyTurnover} a month is within the limit of ${autonomy.maxMonthlyTurnover}`,
-      `${expectedMonthlyTurnover} a month is over the limit of ${autonomy.maxMonthlyTurnover}`,
+      `${formatMoney(expectedMonthlyTurnover)} a month is within the limit of ${formatMoney(autonomy.maxMonthlyTurnover)}`,
+      `${formatMoney(expectedMonthlyTurnover)} a month is over the limit of ${formatMoney(autonomy.maxMonthlyTurnover)}`,
     ),
     check(
       'no-steering-text',

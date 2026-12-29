@@ -10,7 +10,14 @@ const flag = (fallback: boolean) =>
     .enum(['true', 'false'])
     .default(fallback ? 'true' : 'false')
     .transform((value) => value === 'true');
-const int = (fallback: number, min: number, max: number) => z.coerce.number().int().min(min).max(max).default(fallback);
+const whole = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
+const int = (fallback: number, min: number, max: number) => whole(min, max).default(fallback);
+
+/** A real model needs far longer to answer than the mock does. */
+const TIME_LIMITS = {
+  mock: { agentTimeoutMs: 8_000, workflowDeadlineMs: 120_000 },
+  anthropic: { agentTimeoutMs: 90_000, workflowDeadlineMs: 600_000 },
+};
 
 const Env = z.object({
   PORT: int(4100, 1, 65535),
@@ -21,11 +28,11 @@ const Env = z.object({
   ANTHROPIC_MODEL: z.string().default('claude-opus-5-6'),
   MOCK_LATENCY_MS: int(350, 0, 10_000),
 
-  AGENT_TIMEOUT_MS: int(8_000, 50, 600_000),
+  AGENT_TIMEOUT_MS: whole(50, 600_000).optional(),
   AGENT_MAX_ATTEMPTS: int(3, 1, 5),
   AGENT_MAX_TURNS: int(6, 1, 20),
   RETRY_BACKOFF_MS: int(400, 0, 60_000),
-  WORKFLOW_DEADLINE_MS: int(120_000, 1_000, 3_600_000),
+  WORKFLOW_DEADLINE_MS: whole(1_000, 3_600_000).optional(),
   MAX_AGENT_DISPATCHES: int(8, 4, 20),
   MAX_CLARIFICATIONS: int(1, 0, 3),
 
@@ -59,6 +66,7 @@ export function loadConfig(source: Record<string, string | undefined> = process.
   const parsed = Env.safeParse(set);
   if (!parsed.success) throw new Error(`Invalid configuration:\n${z.prettifyError(parsed.error)}`);
   const env = parsed.data;
+  const defaults = TIME_LIMITS[env.LLM_PROVIDER];
 
   return {
     port: env.PORT,
@@ -70,11 +78,11 @@ export function loadConfig(source: Record<string, string | undefined> = process.
       mockLatencyMs: env.MOCK_LATENCY_MS,
     },
     limits: {
-      agentTimeoutMs: env.AGENT_TIMEOUT_MS,
+      agentTimeoutMs: env.AGENT_TIMEOUT_MS ?? defaults.agentTimeoutMs,
       maxAttempts: env.AGENT_MAX_ATTEMPTS,
       maxTurns: env.AGENT_MAX_TURNS,
       retryBackoffMs: env.RETRY_BACKOFF_MS,
-      workflowDeadlineMs: env.WORKFLOW_DEADLINE_MS,
+      workflowDeadlineMs: env.WORKFLOW_DEADLINE_MS ?? defaults.workflowDeadlineMs,
       maxDispatches: env.MAX_AGENT_DISPATCHES,
       maxClarifications: env.MAX_CLARIFICATIONS,
     },

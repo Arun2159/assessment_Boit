@@ -40,8 +40,11 @@ export class CaseRepository {
     return this.get(id).summary;
   }
 
+  /** Newest first for cases people added, then the samples in their own order. */
   list(): CaseSummary[] {
-    const rows = this.db.prepare(`${SELECT} ORDER BY c.created_at DESC, c.reference`).all() as unknown as Row[];
+    const rows = this.db
+      .prepare(`${SELECT} ORDER BY c.source = 'SEED', CASE WHEN c.source <> 'SEED' THEN c.created_at END DESC, c.reference`)
+      .all() as unknown as Row[];
     return rows.map(toSummary);
   }
 

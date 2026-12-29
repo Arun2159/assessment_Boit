@@ -7,7 +7,7 @@ import type {
   Severity,
   SpecialistAgentId,
 } from '@boit/shared';
-import { severityRank } from '@boit/shared';
+import { formatMoney, severityRank } from '@boit/shared';
 import type { DocumentInspection } from '../../agents/documentCompleteness.ts';
 import {
   comparableFields,
@@ -236,7 +236,7 @@ const reviewRisk: Reasoner<'risk-indicator'> = (input, seen) => {
       turnover.assessment === 'IMPLAUSIBLE' ? 'HIGH' : 'MEDIUM',
       'Expected turnover is out of line with income',
       'The money expected through the account is not explained by declared income.',
-      [`${turnover.expectedAnnualTurnover} a year expected against an income of ${turnover.annualIncome}`],
+      [`${formatMoney(turnover.expectedAnnualTurnover)} a year expected against an income of ${formatMoney(turnover.annualIncome)}`],
     );
   }
   if (suspiciousPhrases.length > 0) {

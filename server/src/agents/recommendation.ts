@@ -51,7 +51,7 @@ function toHandoff<T>(result: { status: 'COMPLETED'; output: T } | AgentResult |
   if (!result) return { status: 'UNAVAILABLE', cause: 'SKIPPED', reason: 'The agent did not run' };
   if (result.status === 'COMPLETED') return { status: 'COMPLETED', output: result.output as T };
   if (result.status === 'SKIPPED') return { status: 'UNAVAILABLE', cause: 'SKIPPED', reason: result.reason };
-  return { status: 'UNAVAILABLE', cause: 'FAILED', reason: `${result.errorKind}: ${result.error}` };
+  return { status: 'UNAVAILABLE', cause: 'FAILED', reason: result.error };
 }
 
 export const recommendationAgent: AgentDefinition<'recommendation'> = {
