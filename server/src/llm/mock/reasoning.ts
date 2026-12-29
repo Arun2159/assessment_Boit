@@ -12,6 +12,7 @@ import type { DocumentInspection } from '../../agents/documentCompleteness.ts';
 import {
   comparableFields,
   type FieldComparison,
+  type MissingDetails,
   type NameChangeEvidence,
 } from '../../agents/identityConsistency.ts';
 import type { Position } from '../../agents/recommendation.ts';
@@ -95,13 +96,15 @@ const reviewDocuments: Reasoner<'document-completeness'> = (input, seen) => {
 };
 
 const reviewIdentity: Reasoner<'identity-consistency'> = (input, seen) => {
-  if (!seen.has('compare_field')) {
+  if (!seen.has('find_missing_details')) {
     const calls = comparableFields(input).map((args) => ({ name: 'compare_field', args: args as unknown }));
+    calls.push({ name: 'find_missing_details', args: {} });
     if (input.clarification) calls.push({ name: 'find_name_change_evidence', args: {} });
-    if (calls.length > 0) return { call: calls };
+    return { call: calls };
   }
 
   const comparisons = seen.all<FieldComparison>('compare_field');
+  const { missing } = seen.one<{ missing: MissingDetails[] }>('find_missing_details');
   const evidence = seen.has('find_name_change_evidence')
     ? seen.one<NameChangeEvidence>('find_name_change_evidence')
     : null;
@@ -122,6 +125,7 @@ const reviewIdentity: Reasoner<'identity-consistency'> = (input, seen) => {
 
   const names = comparisons.filter((c) => c.field === 'FULL_NAME' && c.result !== 'MATCH');
   let openQuestion: string | null = null;
+  let unexplained = false;
   if (names.length > 0 && evidence?.found) {
     add(
       'INFO',
@@ -132,36 +136,52 @@ const reviewIdentity: Reasoner<'identity-consistency'> = (input, seen) => {
   } else if (names.some((c) => c.result === 'MISMATCH')) {
     add('HIGH', 'The name does not match', 'The document appears to belong to someone else.', names.map(quote));
   } else if (names.length > 0) {
-    add('MEDIUM', 'The name only partly matches', 'This may be a change of name, or a different person.', names.map(quote));
+    unexplained = true;
+    add(
+      'MEDIUM',
+      'The name only partly matches',
+      evidence ? `Nothing on file explains it: ${evidence.detail}.` : 'This may be a change of name, or a different person.',
+      names.map(quote),
+    );
     if (!input.clarification) {
       openQuestion = `Is there evidence that "${names[0]?.documented}" and "${input.declared.fullName}" are the same person?`;
     }
   }
 
-  for (const c of comparisons.filter((c) => c.field === 'ADDRESS' && c.result !== 'MATCH')) {
+  for (const c of comparisons) {
+    const isDetail = c.field === 'ADDRESS' || c.field === 'EMPLOYER' || c.field === 'INCOME';
+    if (!isDetail || c.result === 'MATCH') continue;
+    const differs = c.result === 'MISMATCH';
     add(
-      c.result === 'MISMATCH' ? 'MEDIUM' : 'LOW',
-      c.result === 'MISMATCH' ? 'The address does not match' : 'The address differs slightly',
-      'Compared with the proof of address.',
+      differs ? 'MEDIUM' : 'LOW',
+      `The ${label(c.field)} ${differs ? 'does not match' : 'differs slightly'}`,
+      `Compared with ${c.documentId}.`,
       [quote(c)],
     );
   }
-  for (const c of comparisons.filter((c) => c.field === 'EMPLOYER' && c.result !== 'MATCH')) {
-    add('LOW', 'The employer name differs', 'Compared with the employment document.', [quote(c)]);
+  for (const { documentId, type, fields } of missing) {
+    add(
+      'MEDIUM',
+      `The ${label(type)} does not show everything it should`,
+      'What a document does not show cannot be taken as confirmed.',
+      fields.map((field) => `${documentId} does not show the ${label(field)}`),
+    );
   }
 
   const outright = findings.some((f) => f.severity === 'HIGH');
-  const unexplained = findings.some((f) => f.title === 'The name only partly matches');
+  const inconclusive = unexplained || missing.length > 0;
   const matched = comparisons.filter((c) => c.result === 'MATCH').length;
   return {
     final: {
-      verdict: outright ? 'INCONSISTENT' : unexplained ? 'INCONCLUSIVE' : 'CONSISTENT',
-      confidence: outright ? 0.94 : unexplained ? 0.55 : evidence?.found ? 0.91 : 0.96,
+      verdict: outright ? 'INCONSISTENT' : inconclusive ? 'INCONCLUSIVE' : 'CONSISTENT',
+      confidence: outright ? 0.94 : inconclusive ? 0.55 : evidence?.found ? 0.91 : 0.96,
       summary: outright
         ? 'The documents and the application disagree on facts that should be identical.'
         : unexplained
           ? 'The name only partly matches and nothing seen so far explains why.'
-          : `${matched} of ${comparisons.length} comparisons match, with nothing left unexplained.`,
+          : inconclusive
+            ? 'The documents do not show enough to confirm who the applicant is.'
+            : `${matched} of ${comparisons.length} comparisons match, with nothing left unexplained.`,
       findings,
       comparisons: comparisons.map(({ field, documentId, result }) => ({ field, documentId, result })),
       openQuestion,

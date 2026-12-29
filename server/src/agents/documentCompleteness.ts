@@ -16,7 +16,7 @@ export interface DocumentInspection {
   documentId: string;
   type: DocumentType;
   usable: boolean;
-  problems: { code: 'ILLEGIBLE' | 'EXPIRED' | 'OUT_OF_DATE' | 'UNDATED'; detail: string }[];
+  problems: { code: 'ILLEGIBLE' | 'EXPIRED' | 'EXPIRY_DIFFERS' | 'OUT_OF_DATE' | 'FUTURE_DATED' | 'UNDATED'; detail: string }[];
 }
 
 export function requiredDocuments(
@@ -38,6 +38,19 @@ export function inspectDocument(input: DocumentCompletenessInput, documentId: st
   if (!document.legible) problems.push({ code: 'ILLEGIBLE', detail: 'The document cannot be read' });
   if (document.expiryDate && document.expiryDate < input.submittedAt) {
     problems.push({ code: 'EXPIRED', detail: `Expired on ${document.expiryDate}` });
+  }
+  if (document.issueDate && document.issueDate > input.submittedAt) {
+    problems.push({ code: 'FUTURE_DATED', detail: `Issued on ${document.issueDate}, after the application was submitted` });
+  }
+  if (document.type === input.identityDocumentType) {
+    if (!document.expiryDate) {
+      problems.push({ code: 'UNDATED', detail: 'No expiry date, so it cannot be shown to be valid' });
+    } else if (document.expiryDate !== input.identityExpiryDate) {
+      problems.push({
+        code: 'EXPIRY_DIFFERS',
+        detail: `Expires on ${document.expiryDate}, but the applicant declared ${input.identityExpiryDate}`,
+      });
+    }
   }
   if (RECENT_ONLY.includes(document.type)) {
     if (!document.issueDate) {
@@ -65,7 +78,7 @@ Report a finding for each required document that is missing or unusable, and for
 Severity: HIGH when no usable identity document remains, MEDIUM for any other required document, LOW otherwise.
 List in usableDocumentIds only documents the inspection reported as usable.
 You are not shown what the documents say, so do not comment on whether their contents are true.`,
-  promptVersion: 'document-completeness@1',
+  promptVersion: 'document-completeness@2',
   dependsOn: [],
   inputSchema: DocumentCompletenessInput,
   outputSchema: DocumentCompletenessOutput,
@@ -80,7 +93,7 @@ You are not shown what the documents say, so do not comment on whether their con
     }),
     defineTool({
       name: 'inspect_document',
-      description: 'Checks one document for legibility, expiry and age, and says whether it can be relied on.',
+      description: 'Checks one document for legibility, dates and age, and says whether it can be relied on.',
       args: z.object({ documentId: z.string() }),
       run: ({ documentId }, input: DocumentCompletenessInput) => inspectDocument(input, documentId),
     }),
@@ -90,6 +103,7 @@ You are not shown what the documents say, so do not comment on whether their con
     caseReference: payload.reference,
     submittedAt: payload.submittedAt,
     identityDocumentType: payload.identity.documentType,
+    identityExpiryDate: payload.identity.expiryDate,
     employmentStatus: payload.employment.status,
     documents: payload.documents.map(({ id, type, issueDate, expiryDate, legible }) => ({
       id,

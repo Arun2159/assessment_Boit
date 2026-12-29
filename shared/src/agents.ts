@@ -48,6 +48,8 @@ export const DocumentCompletenessInput = z.object({
   caseReference: z.string(),
   submittedAt: z.string(),
   identityDocumentType: IdentityDocumentType,
+  /** As declared by the applicant, to hold against the document itself. */
+  identityExpiryDate: z.string(),
   employmentStatus: EmploymentStatus,
   /** Metadata only. This agent has no need for what the documents say. */
   documents: z.array(
@@ -83,6 +85,7 @@ export const IdentityConsistencyInput = z.object({
     documentNumber: z.string(),
     address: z.string(),
     employerName: z.string().optional(),
+    annualIncome: z.number(),
   }),
   /** Only documents the Document Completeness Agent marked usable. */
   documents: z.array(z.object({ id: z.string(), type: DocumentType, extracted: ExtractedFields })),
@@ -97,7 +100,7 @@ export const IdentityConsistencyInput = z.object({
 });
 export type IdentityConsistencyInput = z.infer<typeof IdentityConsistencyInput>;
 
-export const IdentityField = z.enum(['FULL_NAME', 'DATE_OF_BIRTH', 'DOCUMENT_NUMBER', 'ADDRESS', 'EMPLOYER']);
+export const IdentityField = z.enum(['FULL_NAME', 'DATE_OF_BIRTH', 'DOCUMENT_NUMBER', 'ADDRESS', 'EMPLOYER', 'INCOME']);
 export type IdentityField = z.infer<typeof IdentityField>;
 
 export const IdentityConsistencyOutput = z.object({

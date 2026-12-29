@@ -47,6 +47,18 @@ export function summarisePosition(input: RecommendationInput): Position {
   return position;
 }
 
+/** Verdicts that rule out approval, whatever the findings say. */
+function adverseVerdicts(input: RecommendationInput): string[] {
+  const { documentCompleteness: documents, identityConsistency: identity, riskIndicator: risk } = input;
+  const adverse: string[] = [];
+  if (documents.status === 'COMPLETED' && documents.output.verdict !== 'COMPLETE') adverse.push('documents are incomplete');
+  if (identity.status === 'COMPLETED' && identity.output.verdict !== 'CONSISTENT') {
+    adverse.push(`identity is ${identity.output.verdict}`);
+  }
+  if (risk.status === 'COMPLETED' && risk.output.riskLevel !== 'LOW') adverse.push(`risk is ${risk.output.riskLevel}`);
+  return adverse;
+}
+
 function toHandoff<T>(result: { status: 'COMPLETED'; output: T } | AgentResult | undefined): Handoff<T> {
   if (!result) return { status: 'UNAVAILABLE', cause: 'SKIPPED', reason: 'The agent did not run' };
   if (result.status === 'COMPLETED') return { status: 'COMPLETED', output: result.output as T };
@@ -63,12 +75,12 @@ export const recommendationAgent: AgentDefinition<'recommendation'> = {
 If the identity result is inconclusive with an open question and clarificationsRemaining is above 0, return a
 CLARIFICATION instead of a recommendation. Otherwise you must return a RECOMMENDATION.
 REJECT when risk is PROHIBITED, or when two or more identity findings are HIGH or worse.
-REFER when any specialist is unavailable, documents are incomplete, identity is not CONSISTENT, or any finding is
-MEDIUM or worse.
+REFER when any specialist is unavailable, documents are incomplete, identity is not CONSISTENT, risk is above LOW, or
+any finding is MEDIUM or worse.
 APPROVE only when none of the above applies.
 Every entry in basis must name the specialist and the finding id relied on. Use a null finding id only to cite a
 specialist's verdict as a whole. Your recommendation is advice: a policy gate and people decide what happens.`,
-  promptVersion: 'recommendation@1',
+  promptVersion: 'recommendation@2',
   dependsOn: ['document-completeness', 'identity-consistency', 'risk-indicator'],
   inputSchema: RecommendationInput,
   outputSchema: RecommendationOutput,
@@ -108,6 +120,7 @@ specialist's verdict as a whole. Your recommendation is advice: a policy gate an
       if (position.highestSeverity && severityRank(position.highestSeverity) >= severityRank('MEDIUM')) {
         problems.push(`APPROVE is not allowed with a ${position.highestSeverity} finding`);
       }
+      problems.push(...adverseVerdicts(input).map((verdict) => `APPROVE is not allowed while ${verdict}`));
     }
     return problems;
   },
