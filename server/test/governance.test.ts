@@ -59,6 +59,14 @@ describe('recommendation versus action', () => {
     expect((await app.detail(run.id)).action).toBeNull();
   });
 
+  it('will not act on an approval that the policy gate held back', async () => {
+    const app = testApp({ AUTONOMY_KILL_SWITCH: 'true' });
+    const run = await app.review('SYN-1001', 'HUMAN_ON_EXCEPTION');
+    expect(run).toMatchObject({ state: { finalRecommendation: { decision: 'APPROVE' } }, gate: { result: 'HUMAN_REQUIRED' } });
+    expect(() => app.container.actions.execute(run.id)).toThrow('No authorisation is recorded');
+    expect((await app.detail(run.id)).action).toBeNull();
+  });
+
   it('cannot act twice for one run', async () => {
     const app = testApp();
     const run = await app.review('SYN-1001');

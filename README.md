@@ -145,7 +145,7 @@ authorisation, from a person or the policy, and works out the action from that. 
 - Retries, timeouts, output rejection, degraded mode, fallback, crash recovery, simulated failures
 - Hash-chained audit trail with an integrity check
 - Agreement between people and agents, as evidence for more autonomy
-- 335 automated tests: contracts, agents, workflow, policy, API, crash recovery, and the interface running on the
+- 336 automated tests: contracts, agents, workflow, policy, API, crash recovery, and the interface running on the
   real API. [docs/TEST-CASES.md](docs/TEST-CASES.md) maps them to the brief and lists the faults they found
 
 ## Known limitations
