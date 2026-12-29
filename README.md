@@ -18,7 +18,7 @@ Open <http://localhost:5180>. The database is created and filled with eight samp
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs the test suite |
+| `npm test` | Runs every test, in about 20 seconds. The cases are listed in [docs/TEST-CASES.md](docs/TEST-CASES.md) |
 | `npm run typecheck` | Strict type check of all three packages |
 | `npm run build`, then `npm start` | Builds the client and serves everything from <http://localhost:4100> |
 | `npm run db:reset` | Deletes the local database and loads the samples again (stop the server first) |
@@ -64,6 +64,8 @@ flowchart LR
 | `shared/` | Zod schemas and types for cases, agent inputs and outputs, workflow and API. Used by both sides |
 | `server/` | API, agents, workflow, policy, persistence |
 | `client/` | React interface |
+
+Each package has its tests in `test/`.
 
 The schema is in [server/src/db/schema.sql](server/src/db/schema.sql) and the sample cases are in
 [server/data/cases](server/data/cases).
@@ -128,7 +130,9 @@ authorisation, from a person or the policy, and works out the action from that. 
 
 - Document text has already been extracted. The app does not read files or images.
 - Sanctions, political exposure and media screening results arrive with the case.
-- Documents are judged as of the submission date. Proof of address and income must be under 90 days old.
+- Documents are judged as of the submission date. Proof of address and income may be up to 90 days old.
+- An identity document must show a name, date of birth, number and expiry date. Proof of address must show a name and
+  the address, and proof of income a name. Income on a document may differ from the declared figure by a tenth.
 - The country and industry lists are made up. The high-risk country codes belong to no real country.
 - Amounts are in pounds.
 
@@ -141,7 +145,8 @@ authorisation, from a person or the policy, and works out the action from that. 
 - Retries, timeouts, output rejection, degraded mode, fallback, crash recovery, simulated failures
 - Hash-chained audit trail with an integrity check
 - Agreement between people and agents, as evidence for more autonomy
-- 64 automated tests: every sample's outcome, hand-offs, failure paths, policy, audit tampering, API, providers
+- 335 automated tests: contracts, agents, workflow, policy, API, crash recovery, and the interface running on the
+  real API. [docs/TEST-CASES.md](docs/TEST-CASES.md) maps them to the brief and lists the faults they found
 
 ## Known limitations
 
@@ -150,7 +155,9 @@ authorisation, from a person or the policy, and works out the action from that. 
 - Confidence comes from the model and is not calibrated. The mock's figures are fixed by rule.
 - One process and one SQLite file. Two servers must not share a database.
 - The hash chain shows that a record was changed, but someone able to rewrite the whole chain could hide it.
-- The client polls for progress. It has no automated tests and was checked by hand.
+- The client polls for progress. Its tests use a simulated page, so appearance was checked by hand.
+- Nothing checks the applicant's age, the country that issued the document, or the company number. The brief sets no
+  rule for them, and a bank would.
 
 ## Security considerations
 
