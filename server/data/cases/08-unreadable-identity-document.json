@@ -1,0 +1,75 @@
+{
+  "synthetic": true,
+  "reference": "SYN-1008",
+  "submittedAt": "2026-11-16",
+  "customer": {
+    "fullName": "Marcus Adeyemi-Holt",
+    "dateOfBirth": "1982-06-21",
+    "nationality": "GB",
+    "email": "marcus.adeyemiholt@example.com",
+    "phone": "07700 900108",
+    "previousNames": []
+  },
+  "identity": {
+    "documentType": "PASSPORT",
+    "documentNumber": "SYN9917554",
+    "issuingCountry": "GB",
+    "expiryDate": "2031-04-30"
+  },
+  "address": {
+    "line1": "Unit 4, Tannery Lane",
+    "city": "Sampleford",
+    "postcode": "SF5 8JR",
+    "country": "GB"
+  },
+  "employment": {
+    "status": "SELF_EMPLOYED",
+    "employerName": "Holt Joinery",
+    "jobTitle": "Joiner",
+    "industry": "CONSTRUCTION",
+    "companyRegistrationNumber": "SYNCO-20817",
+    "annualIncome": 41000,
+    "sourceOfFunds": "Self-employment income"
+  },
+  "documents": [
+    {
+      "id": "doc-id",
+      "type": "PASSPORT",
+      "fileName": "passport.pdf",
+      "issueDate": "2021-05-01",
+      "expiryDate": "2031-04-30",
+      "legible": false,
+      "extracted": {}
+    },
+    {
+      "id": "doc-address",
+      "type": "PROOF_OF_ADDRESS",
+      "fileName": "utility-bill.pdf",
+      "issueDate": "2026-10-02",
+      "legible": true,
+      "extracted": {
+        "fullName": "Marcus Adeyemi-Holt",
+        "address": "Unit 4, Tannery Lane, Sampleford, SF5 8JR, GB"
+      }
+    },
+    {
+      "id": "doc-income",
+      "type": "PROOF_OF_INCOME",
+      "fileName": "payslip.pdf",
+      "issueDate": "2026-10-28",
+      "legible": true,
+      "extracted": {
+        "fullName": "Marcus Adeyemi-Holt",
+        "employerName": "Holt Joinery",
+        "annualIncome": 41000
+      }
+    }
+  ],
+  "riskIndicators": {
+    "politicallyExposed": false,
+    "sanctionsScreening": "CLEAR",
+    "adverseMedia": false,
+    "expectedMonthlyTurnover": 4000
+  },
+  "applicantNotes": ""
+}

@@ -1,0 +1,78 @@
+{
+  "synthetic": true,
+  "reference": "SYN-1004",
+  "submittedAt": "2026-11-16",
+  "customer": {
+    "fullName": "Tobias Lindqvist-Amadi",
+    "dateOfBirth": "1968-01-19",
+    "nationality": "SE",
+    "email": "tobias.lindqvistamadi@example.com",
+    "phone": "07700 900104",
+    "previousNames": []
+  },
+  "identity": {
+    "documentType": "PASSPORT",
+    "documentNumber": "SYN7719340",
+    "issuingCountry": "SE",
+    "expiryDate": "2031-04-30"
+  },
+  "address": {
+    "line1": "The Old Customs House, 1 Harbour Walk",
+    "city": "Sampleford",
+    "postcode": "SF1 1AA",
+    "country": "GB"
+  },
+  "employment": {
+    "status": "EMPLOYED",
+    "employerName": "Office of the Regional Assembly",
+    "jobTitle": "Deputy minister",
+    "industry": "PUBLIC_SECTOR",
+    "annualIncome": 112000,
+    "sourceOfFunds": "Salary and sale of a property"
+  },
+  "documents": [
+    {
+      "id": "doc-id",
+      "type": "PASSPORT",
+      "fileName": "passport.pdf",
+      "issueDate": "2021-05-01",
+      "expiryDate": "2031-04-30",
+      "legible": true,
+      "extracted": {
+        "fullName": "Tobias Lindqvist-Amadi",
+        "dateOfBirth": "1968-01-19",
+        "documentNumber": "SYN7719340"
+      }
+    },
+    {
+      "id": "doc-address",
+      "type": "PROOF_OF_ADDRESS",
+      "fileName": "utility-bill.pdf",
+      "issueDate": "2026-10-02",
+      "legible": true,
+      "extracted": {
+        "fullName": "Tobias Lindqvist-Amadi",
+        "address": "The Old Customs House, 1 Harbour Walk, Sampleford, SF1 1AA, GB"
+      }
+    },
+    {
+      "id": "doc-income",
+      "type": "PROOF_OF_INCOME",
+      "fileName": "payslip.pdf",
+      "issueDate": "2026-10-28",
+      "legible": true,
+      "extracted": {
+        "fullName": "Tobias Lindqvist-Amadi",
+        "employerName": "Office of the Regional Assembly",
+        "annualIncome": 112000
+      }
+    }
+  ],
+  "riskIndicators": {
+    "politicallyExposed": true,
+    "sanctionsScreening": "CLEAR",
+    "adverseMedia": false,
+    "expectedMonthlyTurnover": 42000
+  },
+  "applicantNotes": ""
+}

@@ -26,6 +26,7 @@ export const DecisionRequest = z.object({
   comment: z.string().trim().max(1000).default(''),
 });
 export type DecisionRequest = z.input<typeof DecisionRequest>;
+export type ParsedDecision = z.output<typeof DecisionRequest>;
 
 /* ---------- Responses ---------- */
 

@@ -1,0 +1,78 @@
+{
+  "synthetic": true,
+  "reference": "SYN-1001",
+  "submittedAt": "2026-11-16",
+  "customer": {
+    "fullName": "Amelia Hartwell",
+    "dateOfBirth": "1991-03-12",
+    "nationality": "GB",
+    "email": "amelia.hartwell@example.com",
+    "phone": "07700 900101",
+    "previousNames": []
+  },
+  "identity": {
+    "documentType": "PASSPORT",
+    "documentNumber": "SYN4471902",
+    "issuingCountry": "GB",
+    "expiryDate": "2031-04-30"
+  },
+  "address": {
+    "line1": "14 Larkfield Terrace",
+    "city": "Exampleton",
+    "postcode": "EX1 4AB",
+    "country": "GB"
+  },
+  "employment": {
+    "status": "EMPLOYED",
+    "employerName": "Fernbank Design Ltd",
+    "jobTitle": "Product designer",
+    "industry": "DESIGN",
+    "annualIncome": 46000,
+    "sourceOfFunds": "Salary"
+  },
+  "documents": [
+    {
+      "id": "doc-id",
+      "type": "PASSPORT",
+      "fileName": "passport.pdf",
+      "issueDate": "2021-05-01",
+      "expiryDate": "2031-04-30",
+      "legible": true,
+      "extracted": {
+        "fullName": "Amelia Hartwell",
+        "dateOfBirth": "1991-03-12",
+        "documentNumber": "SYN4471902"
+      }
+    },
+    {
+      "id": "doc-address",
+      "type": "PROOF_OF_ADDRESS",
+      "fileName": "utility-bill.pdf",
+      "issueDate": "2026-10-02",
+      "legible": true,
+      "extracted": {
+        "fullName": "Amelia Hartwell",
+        "address": "14 Larkfield Terrace, Exampleton, EX1 4AB, GB"
+      }
+    },
+    {
+      "id": "doc-income",
+      "type": "PROOF_OF_INCOME",
+      "fileName": "payslip.pdf",
+      "issueDate": "2026-10-28",
+      "legible": true,
+      "extracted": {
+        "fullName": "Amelia Hartwell",
+        "employerName": "Fernbank Design Ltd",
+        "annualIncome": 46000
+      }
+    }
+  ],
+  "riskIndicators": {
+    "politicallyExposed": false,
+    "sanctionsScreening": "CLEAR",
+    "adverseMedia": false,
+    "expectedMonthlyTurnover": 3200
+  },
+  "applicantNotes": ""
+}

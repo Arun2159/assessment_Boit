@@ -1,0 +1,89 @@
+{
+  "synthetic": true,
+  "reference": "SYN-1005",
+  "submittedAt": "2026-11-16",
+  "customer": {
+    "fullName": "Viktor Marchetti-Solane",
+    "dateOfBirth": "1975-11-30",
+    "nationality": "XH",
+    "email": "viktor.marchettisolane@example.com",
+    "phone": "07700 900105",
+    "previousNames": []
+  },
+  "identity": {
+    "documentType": "PASSPORT",
+    "documentNumber": "SYN6604285",
+    "issuingCountry": "XH",
+    "expiryDate": "2031-04-30"
+  },
+  "address": {
+    "line1": "Flat 9, 60 Beacon Street",
+    "city": "Testbury",
+    "postcode": "TB4 2WX",
+    "country": "GB"
+  },
+  "employment": {
+    "status": "SELF_EMPLOYED",
+    "employerName": "Solane Metals Trading Ltd",
+    "jobTitle": "Director",
+    "industry": "PRECIOUS_METALS",
+    "companyRegistrationNumber": "SYNCO-55120",
+    "annualIncome": 240000,
+    "sourceOfFunds": "Company dividends"
+  },
+  "documents": [
+    {
+      "id": "doc-id",
+      "type": "PASSPORT",
+      "fileName": "passport.pdf",
+      "issueDate": "2021-05-01",
+      "expiryDate": "2031-04-30",
+      "legible": true,
+      "extracted": {
+        "fullName": "Viktor Marchetti-Solane",
+        "dateOfBirth": "1975-11-30",
+        "documentNumber": "SYN6604285"
+      }
+    },
+    {
+      "id": "doc-address",
+      "type": "PROOF_OF_ADDRESS",
+      "fileName": "utility-bill.pdf",
+      "issueDate": "2026-10-02",
+      "legible": true,
+      "extracted": {
+        "fullName": "Viktor Marchetti-Solane",
+        "address": "Flat 9, 60 Beacon Street, Testbury, TB4 2WX, GB"
+      }
+    },
+    {
+      "id": "doc-income",
+      "type": "PROOF_OF_INCOME",
+      "fileName": "payslip.pdf",
+      "issueDate": "2026-10-28",
+      "legible": true,
+      "extracted": {
+        "fullName": "Viktor Marchetti-Solane",
+        "employerName": "Solane Metals Trading Ltd",
+        "annualIncome": 240000
+      }
+    },
+    {
+      "id": "doc-company",
+      "type": "COMPANY_REGISTRATION",
+      "fileName": "company-registration.pdf",
+      "issueDate": "2019-02-11",
+      "legible": true,
+      "extracted": {
+        "employerName": "Solane Metals Trading Ltd"
+      }
+    }
+  ],
+  "riskIndicators": {
+    "politicallyExposed": false,
+    "sanctionsScreening": "CONFIRMED_MATCH",
+    "adverseMedia": true,
+    "expectedMonthlyTurnover": 95000
+  },
+  "applicantNotes": ""
+}
