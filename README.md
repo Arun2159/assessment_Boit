@@ -204,6 +204,9 @@ This was built with **Claude Code** (Claude Opus 5.6). From the assessment brief
 [docs/PLAN.md](docs/PLAN.md), the code, the tests and this README, and checked the running app in a browser.
 Commits carry a `Co-Authored-By` line.
 
+[docs/video/build-session.mp4](docs/video/build-session.mp4) is a screen recording of the build session (51 minutes, no sound).
+It is compressed from the original, so motion is not smooth.
+
 ### Decisions made personally
 
 > **To be completed by the candidate, in their own words.**
